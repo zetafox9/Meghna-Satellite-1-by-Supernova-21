@@ -5,7 +5,7 @@ interface HomepageStorySectionsProps {
 }
 
 const LINK_CLASS =
-  'text-[#62b5ff] underline decoration-[#1E90FF]/65 underline-offset-4 transition-colors hover:text-[#9ed2ff] hover:decoration-[#1E90FF]';
+  'text-[#d688ff] underline decoration-[#ff0055]/65 underline-offset-4 transition-colors hover:text-[#ff92b8] hover:decoration-[#ff0055]';
 
 function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -150,7 +150,7 @@ export function HomepageStorySections({ reducedMotion }: HomepageStorySectionsPr
             sectionRefs.current[idx] = el;
           }}
           data-testid={`story-section-${idx + 1}`}
-          className="relative min-h-[150svh] w-full overflow-x-clip bg-[#020814]"
+          className="relative min-h-[150svh] w-full overflow-x-clip bg-[#040310]"
         >
           {/* Full-bleed background photo + dark readability overlay */}
           <div
@@ -168,13 +168,13 @@ export function HomepageStorySections({ reducedMotion }: HomepageStorySectionsPr
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(2, 8, 20, 0.78) 0%, rgba(2, 8, 20, 0.62) 48%, rgba(2, 8, 20, 0.82) 100%)',
+                  'linear-gradient(180deg, rgba(4, 3, 16, 0.8) 0%, rgba(12, 6, 30, 0.62) 48%, rgba(4, 3, 16, 0.86) 100%)',
               }}
             />
           </div>
 
           {/* Sticky centered reading block pulled cleanly over the sticky background photo */}
-          <div className="pointer-events-none sticky top-0 z-10 -mt-[100svh] flex min-h-[100svh] w-full items-center justify-center px-6 py-20 sm:px-10 lg:pl-[256px] lg:pr-12">
+          <div className="pointer-events-none sticky top-0 z-10 -mt-[100svh] flex min-h-[100svh] w-full items-center justify-center px-6 py-20 sm:px-10 lg:px-12">
             <div
               ref={(el) => {
                 contentRefs.current[idx] = el;
@@ -185,16 +185,16 @@ export function HomepageStorySections({ reducedMotion }: HomepageStorySectionsPr
                 transform: reducedMotion ? 'translate3d(0, 0, 0)' : 'translate3d(0, 38px, 0)',
                 willChange: reducedMotion ? 'auto' : 'opacity, transform',
               }}
-              className="pointer-events-auto max-w-[740px] rounded-3xl border border-[#0A4FB0] bg-[#03142E]/88 p-7 sm:p-10 shadow-[0_0_28px_rgba(30,144,255,0.16)]"
+              className="pointer-events-auto max-w-[740px] rounded-3xl border border-[#7a00b8]/70 bg-[#0b0820]/90 p-7 sm:p-10 shadow-[0_0_28px_rgba(122,0,184,0.22),0_0_12px_rgba(255,0,85,0.12)]"
             >
               <h2 className="text-[clamp(1.75rem,3.4vw,2.6rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--ink)]">
                 {sec.title}
               </h2>
-              <p className="mt-5 text-[15px] sm:text-base leading-[1.78] text-[#e7edf7]">
+              <p className="mt-5 text-[15px] sm:text-base leading-[1.78] text-[#efe8f8]">
                 {sec.body}
               </p>
               {sec.note && (
-                <p className="mt-5 border-t border-[#0A4FB0]/60 pt-4 text-xs leading-[1.65] text-[#c7b097]">
+                <p className="mt-5 border-t border-[#7a00b8]/55 pt-4 text-xs leading-[1.65] text-[#d6bdd8]">
                   {sec.note}
                 </p>
               )}

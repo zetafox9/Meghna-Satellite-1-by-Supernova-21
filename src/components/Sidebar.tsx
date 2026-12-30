@@ -4,10 +4,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
-  Home,
   LayoutGrid,
   Radar,
   Satellite,
+  Users,
 } from 'lucide-react';
 import { NavTarget, routeToHash } from '../lib/orbital';
 
@@ -22,13 +22,16 @@ interface NavItem {
   icon: typeof LayoutGrid;
 }
 
+// Exact requested navigation order:
+// 1. Live Tracking, 2. Satellites, 3. Debris Simulation,
+// 4. Data & Analytics, 5. Dashboard, 6. Team (renamed from Homepage)
 const NAV_ITEMS: NavItem[] = [
-  { id: 'homepage', label: 'Homepage', icon: Home },
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-  { id: 'satellites', label: 'Satellites', icon: Satellite },
   { id: 'tracking', label: 'Live Tracking', icon: Radar },
+  { id: 'satellites', label: 'Satellites', icon: Satellite },
   { id: 'debris-sim', label: 'Debris Simulation', icon: Flame },
   { id: 'analytics', label: 'Data & Analytics', icon: BarChart3 },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
+  { id: 'homepage', label: 'Team', icon: Users },
 ];
 
 export function Sidebar({ activeNav, onNavigate }: SidebarProps) {
@@ -96,7 +99,7 @@ export function Sidebar({ activeNav, onNavigate }: SidebarProps) {
       <nav
         data-ui-panel
         aria-label="Primary navigation"
-        className="top-nav-pill pointer-events-auto relative flex w-full max-w-[1140px] items-center overflow-hidden rounded-full border border-[#38bdf8]/40"
+        className="top-nav-pill pointer-events-auto relative flex w-full max-w-[1140px] items-center overflow-hidden rounded-full"
       >
         {/* Scrollable inner pill row */}
         <div
@@ -107,7 +110,6 @@ export function Sidebar({ activeNav, onNavigate }: SidebarProps) {
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeNav === item.id;
-            const isHome = item.id === 'homepage';
 
             return (
               <a
@@ -127,31 +129,27 @@ export function Sidebar({ activeNav, onNavigate }: SidebarProps) {
                 }}
                 aria-current={isActive ? 'page' : undefined}
                 data-testid={`nav-${item.id}`}
-                className={`group relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-3.5 py-2 text-[13px] font-medium transition-all duration-200 sm:px-4 ${
-                  isHome
-                    ? 'rounded-full bg-[#2563eb] text-white shadow-[0_0_20px_rgba(37,99,235,0.58)] hover:bg-[#3b82f6]'
-                    : isActive
-                      ? 'text-white'
-                      : 'text-[#d5e3f7]/85 hover:text-white'
+                className={`group relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium transition-all duration-200 sm:px-4 ${
+                  isActive
+                    ? 'bg-gradient-to-r from-[#0052ff]/22 via-[#7a00b8]/22 to-[#ff0055]/20 text-white'
+                    : 'text-[#e3d7f4]/80 hover:bg-white/[0.04] hover:text-white'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
-                    isHome
-                      ? 'text-white'
-                      : isActive
-                        ? 'text-[#38bdf8]'
-                        : 'text-[#b5c7e0] group-hover:text-[#38bdf8]'
+                    isActive
+                      ? 'text-[#ff6fa0]'
+                      : 'text-[#b7a5d4] group-hover:text-[#c77dff]'
                   }`}
                   aria-hidden="true"
                 />
                 <span>{item.label}</span>
 
-                {/* Glowing electric-blue underline under the active tab */}
-                {isActive && !isHome && (
+                {/* Glowing electric blue -> royal purple -> neon magenta underline */}
+                {isActive && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-1 bottom-0 h-[2.5px] rounded-full bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.98),0_0_4px_rgba(56,189,248,0.9)] transition-all duration-200"
+                    className="og-gradient-underline pointer-events-none absolute inset-x-2 bottom-0 h-[2.5px] rounded-full transition-all duration-200"
                   />
                 )}
               </a>
@@ -164,14 +162,14 @@ export function Sidebar({ activeNav, onNavigate }: SidebarProps) {
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-16 rounded-l-full bg-gradient-to-r from-[#030b1c] via-[#030b1c]/90 to-transparent"
+              className="pointer-events-none absolute inset-y-0 left-0 w-16 rounded-l-full bg-gradient-to-r from-[#060514] via-[#060514]/90 to-transparent"
             />
             <button
               type="button"
               onClick={() => scrollByStep(-1)}
               aria-label="Scroll navigation left"
               data-testid="nav-scroll-left"
-              className="absolute left-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#38bdf8]/45 bg-[#041432]/95 text-[#dbeafe] shadow-[0_0_12px_rgba(3,11,28,0.9)] transition-colors hover:border-[#38bdf8] hover:text-white cursor-pointer"
+              className="absolute left-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#7a00b8]/65 bg-[#0c0824]/95 text-[#f0e6ff] shadow-[0_0_12px_rgba(6,5,20,0.92)] transition-colors hover:border-[#ff0055] hover:text-white cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -183,14 +181,14 @@ export function Sidebar({ activeNav, onNavigate }: SidebarProps) {
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-16 rounded-r-full bg-gradient-to-l from-[#030b1c] via-[#030b1c]/90 to-transparent"
+              className="pointer-events-none absolute inset-y-0 right-0 w-16 rounded-r-full bg-gradient-to-l from-[#060514] via-[#060514]/90 to-transparent"
             />
             <button
               type="button"
               onClick={() => scrollByStep(1)}
               aria-label="Scroll navigation right"
               data-testid="nav-scroll-right"
-              className="absolute right-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#38bdf8]/45 bg-[#041432]/95 text-[#dbeafe] shadow-[0_0_12px_rgba(3,11,28,0.9)] transition-colors hover:border-[#38bdf8] hover:text-white cursor-pointer"
+              className="absolute right-1.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#7a00b8]/65 bg-[#0c0824]/95 text-[#f0e6ff] shadow-[0_0_12px_rgba(6,5,20,0.92)] transition-colors hover:border-[#ff0055] hover:text-white cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>

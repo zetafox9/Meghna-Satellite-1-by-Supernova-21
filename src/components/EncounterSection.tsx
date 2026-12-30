@@ -116,7 +116,7 @@ export function EncounterSection({
           type="button"
           onClick={scrollToDetails}
           data-testid="analytics-scroll-btn"
-          className="inline-flex items-center gap-2 rounded-full border border-[#0A4FB0] bg-[#03142E]/95 px-5 py-2 text-xs font-semibold text-[var(--ink)] shadow-[0_0_16px_rgba(30,144,255,0.22)] transition-colors hover:border-[#1E90FF] hover:text-white cursor-pointer"
+          className="floating-control-pill inline-flex items-center gap-2 rounded-full border border-[#7a00b8]/55 px-5 py-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[#ff0055] hover:text-white cursor-pointer"
         >
           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
           Scroll for details
@@ -126,7 +126,7 @@ export function EncounterSection({
       {/* Existing labels, sliders, charts, and panels below the free view */}
       <div
         id="analytics-details"
-        className="pointer-events-auto -mx-4 sm:-mx-6 lg:-mx-7 border-t border-[#0A4FB0]/45 bg-[#020814] px-4 sm:px-6 lg:px-7 pt-10 pb-24 space-y-5"
+        className="pointer-events-auto -mx-4 sm:-mx-6 lg:-mx-7 border-t border-[#7a00b8]/40 bg-[#040310] px-4 sm:px-6 lg:px-7 pt-10 pb-24 space-y-5"
       >
         <div>
           <h1 className="text-xl font-bold text-[var(--ink)]">Data &amp; Analytics</h1>

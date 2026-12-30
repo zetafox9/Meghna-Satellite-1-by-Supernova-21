@@ -92,7 +92,7 @@ export function SatellitesPage({
             preserveAspectRatio="xMidYMid meet"
             className="h-full w-full opacity-55"
           >
-            <g fill="none" stroke="#5ec2ff" strokeWidth="1.2">
+            <g fill="none" stroke="#c07bff" strokeWidth="1.2">
               {/* Left bracket */}
               <path d="M 240 135 L 222 135 L 222 285 L 240 285" />
               <line x1="214" y1="210" x2="222" y2="210" />
@@ -112,13 +112,13 @@ export function SatellitesPage({
           </svg>
 
           {/* Compact unboxed HUD telemetry along bottom corners */}
-          <div className="absolute bottom-2 left-2 flex flex-col gap-0.5 font-mono-num text-[11px] tracking-wide text-[#9fd4ff]/85">
+          <div className="absolute bottom-2 left-2 flex flex-col gap-0.5 font-mono-num text-[11px] tracking-wide text-[#dec4ff]/90">
             <span>ALT {altitudeKm} km</span>
             <span>VEL {groundSpeedKms.toFixed(2)} km/s</span>
             <span>SWATH +{swathKm} km</span>
           </div>
 
-          <div className="absolute bottom-2 right-2 flex flex-col items-end gap-0.5 font-mono-num text-[11px] tracking-wide text-[#9fd4ff]/85">
+          <div className="absolute bottom-2 right-2 flex flex-col items-end gap-0.5 font-mono-num text-[11px] tracking-wide text-[#dec4ff]/90">
             <span>NADIR {subSatCoords.lat} · {subSatCoords.lon}</span>
             <span>FRAME: ONBOARD CHASE</span>
             <span>{isPlaying ? 'ORBIT PROPAGATING' : 'HOLDING ATTITUDE'}</span>
@@ -128,19 +128,19 @@ export function SatellitesPage({
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-2.5">
           <div
             data-ui-panel
-            className="floating-control-pill rounded-xl border border-[#1E90FF]/45 px-3.5 py-2"
+            className="floating-control-pill rounded-xl border border-[#7a00b8]/50 px-3.5 py-2"
           >
-            <p className="text-xs font-semibold text-[#eef6ff] leading-tight">
+            <p className="text-xs font-semibold text-[#f5effa] leading-tight">
               Meghna-Sat 1 · Chase POV
             </p>
-            <p className="text-[10.5px] text-[#9ab4d4]">
+            <p className="text-[10.5px] text-[var(--dim)]">
               Drag to orbit spacecraft · Scroll to zoom · Stars stream opposite velocity
             </p>
           </div>
 
           <div
             data-ui-panel
-            className="floating-control-pill flex flex-wrap items-center gap-1.5 rounded-xl border border-[#1E90FF]/45 p-1.5"
+            className="floating-control-pill flex flex-wrap items-center gap-1.5 rounded-xl border border-[#7a00b8]/50 p-1.5"
           >
             <button
               type="button"
@@ -149,7 +149,7 @@ export function SatellitesPage({
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer ${
                 burnPreview
                   ? 'border-[var(--deb)] bg-[var(--deb)] text-[var(--well)]'
-                  : 'border-[#1E90FF]/40 bg-[#020d22] text-[#dce8f8] hover:border-[var(--deb)]'
+                  : 'border-[#7a00b8]/45 bg-[#0b0820] text-[#efe8fa] hover:border-[var(--deb)]'
               }`}
             >
               <Flame className="h-3 w-3" />
@@ -163,7 +163,7 @@ export function SatellitesPage({
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer ${
                 isPlaying
                   ? 'border-[var(--sat)] bg-[var(--sat)] text-[var(--well)]'
-                  : 'border-[#1E90FF]/40 bg-[#020d22] text-[#dce8f8] hover:border-[var(--sat)]'
+                  : 'border-[#7a00b8]/45 bg-[#0b0820] text-[#efe8fa] hover:border-[var(--sat)]'
               }`}
             >
               {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
@@ -173,7 +173,7 @@ export function SatellitesPage({
               type="button"
               onClick={onZoomOut}
               aria-label="Zoom out"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#1E90FF]/35 bg-[#020d22] text-[#dce8f8] hover:border-[#38a3ff] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#7a00b8]/40 bg-[#0b0820] text-[#efe8fa] hover:border-[#ff0055] cursor-pointer"
             >
               <Minus className="h-3 w-3" />
             </button>
@@ -181,7 +181,7 @@ export function SatellitesPage({
               type="button"
               onClick={onZoomIn}
               aria-label="Zoom in"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#1E90FF]/35 bg-[#020d22] text-[#dce8f8] hover:border-[#38a3ff] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#7a00b8]/40 bg-[#0b0820] text-[#efe8fa] hover:border-[#ff0055] cursor-pointer"
             >
               <Plus className="h-3 w-3" />
             </button>
@@ -190,7 +190,7 @@ export function SatellitesPage({
               onClick={onResetView}
               aria-label="Reset camera view"
               title="Reset view"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#1E90FF]/35 bg-[#020d22] text-[#dce8f8] hover:border-[#38a3ff] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#7a00b8]/40 bg-[#0b0820] text-[#efe8fa] hover:border-[#ff0055] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
             </button>
@@ -208,9 +208,9 @@ export function SatellitesPage({
           type="button"
           onClick={scrollToDetails}
           data-testid="satellites-scroll-btn"
-          className="floating-control-pill inline-flex items-center gap-2 rounded-full border border-[#1E90FF]/45 px-5 py-2 text-xs font-semibold text-[#eef6ff] transition-colors hover:border-[#38a3ff] hover:text-white cursor-pointer"
+          className="floating-control-pill inline-flex items-center gap-2 rounded-full border border-[#7a00b8]/50 px-5 py-2 text-xs font-semibold text-[#f5effa] transition-colors hover:border-[#ff0055] hover:text-white cursor-pointer"
         >
-          <ArrowDown className="h-3.5 w-3.5 text-[#38a3ff]" aria-hidden="true" />
+          <ArrowDown className="h-3.5 w-3.5 text-[#ff5c93]" aria-hidden="true" />
           Scroll for details
         </button>
       </div>
@@ -218,7 +218,7 @@ export function SatellitesPage({
       {/* Full-width details, speed control, and telemetry cards below the free view */}
       <div
         id="satellites-details"
-        className="pointer-events-auto -mx-4 sm:-mx-6 lg:-mx-7 border-t border-[#0A4FB0]/45 bg-[#020814] px-4 sm:px-6 lg:px-7 pt-10 pb-24 space-y-6"
+        className="pointer-events-auto -mx-4 sm:-mx-6 lg:-mx-7 border-t border-[#7a00b8]/40 bg-[#040310] px-4 sm:px-6 lg:px-7 pt-10 pb-24 space-y-6"
       >
         <div>
           <h1 className="text-xl font-bold text-[var(--ink)] leading-tight">

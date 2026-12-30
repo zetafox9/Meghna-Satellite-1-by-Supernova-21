@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  createBrushedMetalTextures,
   createDebrisMetalTexture,
   createFallbackEarthTexture,
   createGoldMliTextures,
@@ -27,62 +28,109 @@ export function createSatelliteModel(maxAnisotropy: number, scale = 1): Satellit
 
   const mli = createGoldMliTextures(maxAnisotropy);
   const solar = createSolarPanelTextures(maxAnisotropy);
-  disposables.push(mli.map, mli.bumpMap, mli.roughnessMap, solar.map, solar.roughnessMap);
+  const brushed = createBrushedMetalTextures(maxAnisotropy);
+  disposables.push(
+    mli.map,
+    mli.bumpMap,
+    mli.roughnessMap,
+    solar.map,
+    solar.roughnessMap,
+    brushed.map,
+    brushed.bumpMap,
+    brushed.roughnessMap
+  );
 
-  const goldFoilMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
+  // Crinkled Kapton gold thermal blanket (high metalness + sharp specular env reflections)
+  const goldFoilMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffefc2,
     map: mli.map,
     bumpMap: mli.bumpMap,
-    bumpScale: 0.008,
+    bumpScale: 0.014,
     roughnessMap: mli.roughnessMap,
-    metalness: 0.9,
-    roughness: 0.34,
+    metalness: 0.96,
+    roughness: 0.24,
+    reflectivity: 1.0,
+    envMapIntensity: 1.55,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.26,
   });
 
-  const titaniumMat = new THREE.MeshStandardMaterial({
-    color: 0x8e99a4,
-    metalness: 0.78,
-    roughness: 0.44,
+  // Brushed aerospace titanium/aluminum structural rings, struts & yokes
+  const titaniumMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd0d9e2,
+    map: brushed.map,
+    bumpMap: brushed.bumpMap,
+    bumpScale: 0.004,
+    roughnessMap: brushed.roughnessMap,
+    metalness: 0.92,
+    roughness: 0.26,
+    reflectivity: 0.95,
+    envMapIntensity: 1.45,
   });
 
-  const darkCompositeMat = new THREE.MeshStandardMaterial({
-    color: 0x1b2127,
-    metalness: 0.32,
-    roughness: 0.74,
+  // Dark anodized carbon-composite housings
+  const darkCompositeMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1a2029,
+    metalness: 0.58,
+    roughness: 0.42,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.38,
+    envMapIntensity: 1.1,
   });
 
-  const radiatorMat = new THREE.MeshStandardMaterial({
-    color: 0xc8d2dc,
-    metalness: 0.38,
-    roughness: 0.5,
+  // Satin white/silver thermal radiator panels
+  const radiatorMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd8e0e8,
+    map: brushed.map,
+    roughnessMap: brushed.roughnessMap,
+    metalness: 0.68,
+    roughness: 0.3,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.35,
   });
 
+  // Multi-coated optical nadir imaging lens
   const lensMat = new THREE.MeshPhysicalMaterial({
-    color: 0x1b6ea8,
-    metalness: 0.15,
-    roughness: 0.08,
+    color: 0x1668b4,
+    metalness: 0.22,
+    roughness: 0.05,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
+    clearcoatRoughness: 0.03,
+    ior: 1.58,
+    envMapIntensity: 1.7,
   });
 
-  const solarFrontMat = new THREE.MeshStandardMaterial({
+  // Clearcoated monocrystalline silicon solar arrays catching bright blue-white glint
+  const solarFrontMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     map: solar.map,
     roughnessMap: solar.roughnessMap,
-    metalness: 0.58,
-    roughness: 0.26,
+    metalness: 0.72,
+    roughness: 0.18,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.08,
+    reflectivity: 0.98,
+    envMapIntensity: 1.6,
   });
 
-  const solarBackMat = new THREE.MeshStandardMaterial({
-    color: 0x2b3136,
-    metalness: 0.35,
-    roughness: 0.78,
+  // Machined rear structural backing
+  const solarBackMat = new THREE.MeshPhysicalMaterial({
+    color: 0x333b44,
+    metalness: 0.62,
+    roughness: 0.48,
+    envMapIntensity: 1.0,
   });
 
-  const nozzleMat = new THREE.MeshStandardMaterial({
-    color: 0x4b4a50,
-    metalness: 0.88,
-    roughness: 0.38,
+  // Heat-blued gunmetal thruster bell nozzle
+  const nozzleMat = new THREE.MeshPhysicalMaterial({
+    color: 0x5c5b68,
+    map: brushed.map,
+    bumpMap: brushed.bumpMap,
+    bumpScale: 0.005,
+    metalness: 0.95,
+    roughness: 0.22,
+    envMapIntensity: 1.55,
     side: THREE.DoubleSide,
   });
 
@@ -220,10 +268,15 @@ export function createSatelliteModel(maxAnisotropy: number, scale = 1): Satellit
     new THREE.Vector2(0.034, 0.02),
   ];
   const dishGeo = new THREE.LatheGeometry(dishPoints, 24);
-  const dishMat = new THREE.MeshStandardMaterial({
-    color: 0xe6dfd4,
-    metalness: 0.35,
-    roughness: 0.44,
+  const dishMat = new THREE.MeshPhysicalMaterial({
+    color: 0xeee9e2,
+    map: brushed.map,
+    roughnessMap: brushed.roughnessMap,
+    metalness: 0.62,
+    roughness: 0.26,
+    clearcoat: 0.38,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 1.35,
     side: THREE.DoubleSide,
   });
   const dish = new THREE.Mesh(dishGeo, dishMat);

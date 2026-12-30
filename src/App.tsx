@@ -19,13 +19,14 @@ import { EncounterSection } from './components/EncounterSection';
 import { LoadingScreen } from './components/LoadingScreen';
 import { OrbitJoystick } from './components/OrbitJoystick';
 import { HomepageStorySections } from './components/HomepageStorySections';
-import { DebrisSimPage } from './components/DebrisSimPage';
+import { DebrisSimPage, type SpeedOverlayUpdater } from './components/DebrisSimPage';
 
 const DASHBOARD_BG_URL = `${import.meta.env.BASE_URL}assets/aistudio/image_22f7c0e0.png`;
 
 export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<OrbitSceneController | null>(null);
+  const speedUpdaterRef = useRef<SpeedOverlayUpdater | undefined>(undefined);
 
   const autostart =
     typeof window !== 'undefined' &&
@@ -61,6 +62,7 @@ export default function App() {
   const [debrisSimPlaying, setDebrisSimPlaying] = useState(true);
   const [debrisScrubbing, setDebrisScrubbing] = useState(false);
   const [visionaryMode, setVisionaryMode] = useState(false);
+  const [speedCheckMode, setSpeedCheckMode] = useState(false);
 
   // Listen to hash changes (back/forward browser navigation or direct URL hash)
   useEffect(() => {
@@ -183,8 +185,12 @@ export default function App() {
       },
       () => setTexturesReady(true)
     );
+    ctrl.setSpeedOverlayCallback((items) => {
+      speedUpdaterRef.current?.(items);
+    });
     controllerRef.current = ctrl;
     return () => {
+      ctrl.setSpeedOverlayCallback(undefined);
       ctrl.dispose();
       controllerRef.current = null;
     };
@@ -204,6 +210,7 @@ export default function App() {
       satelliteSpeed: isPlaying ? satelliteSpeed : 0,
       debrisSimSpeed: debrisSimPlaying && !debrisScrubbing ? debrisSimSpeed : 0,
       visionaryMode,
+      speedCheckMode,
       isPlaying,
       sidebarOffsetPx: 0,
     });
@@ -221,6 +228,7 @@ export default function App() {
     debrisSimPlaying,
     debrisScrubbing,
     visionaryMode,
+    speedCheckMode,
     isPlaying,
   ]);
 
@@ -366,6 +374,10 @@ export default function App() {
     controllerRef.current?.setDebrisSimSec(sec);
   }, []);
 
+  const handleRegisterSpeedUpdater = useCallback((updater: SpeedOverlayUpdater | undefined) => {
+    speedUpdaterRef.current = updater;
+  }, []);
+
   const verdictColor =
     decision.key === 'stay'
       ? 'text-[var(--sat)]'
@@ -411,13 +423,13 @@ export default function App() {
     <div
       className={`relative w-full overflow-x-clip ${
         route.page === 'dashboard'
-          ? 'h-[100svh] overflow-hidden bg-black'
+          ? 'h-[100svh] overflow-hidden bg-[#03030d]'
           : route.page === 'homepage'
-            ? 'min-h-screen bg-black'
-            : 'min-h-screen bg-[#01040b]'
+            ? 'min-h-screen bg-[#03030d]'
+            : 'min-h-screen bg-[#03030d]'
       }`}
     >
-      {/* Loading screen with orbital horizon background */}
+      {/* Loading screen with falling-from-space re-entry illusion */}
       <LoadingScreen
         visible={showLoader}
         progress={loadProgress}
@@ -425,7 +437,7 @@ export default function App() {
         onEnter={() => setShowLoader(false)}
       />
 
-      {/* Persistent full-viewport WebGL 3D background with deep space nebula */}
+      {/* Persistent full-viewport WebGL 3D background with deep blue-purple-magenta nebula */}
       <div
         ref={mountRef}
         data-testid="scene-container"
@@ -435,7 +447,7 @@ export default function App() {
         }`}
         style={{
           background:
-            'radial-gradient(ellipse at 22% 72%, rgba(18, 52, 118, 0.22) 0%, rgba(2, 8, 22, 0) 48%), radial-gradient(ellipse at 82% 28%, rgba(26, 72, 152, 0.24) 0%, rgba(1, 5, 16, 0) 45%), #01040b',
+            'radial-gradient(ellipse at 20% 74%, rgba(0, 82, 255, 0.22) 0%, rgba(3, 3, 13, 0) 48%), radial-gradient(ellipse at 52% 48%, rgba(75, 0, 130, 0.16) 0%, rgba(3, 3, 13, 0) 52%), radial-gradient(ellipse at 82% 24%, rgba(255, 0, 85, 0.16) 0%, rgba(3, 3, 13, 0) 44%), #03030d',
         }}
       />
 
@@ -468,9 +480,9 @@ export default function App() {
               <div
                 data-ui-panel
                 data-testid="mission-team-card"
-                className="pointer-events-auto flex min-h-[calc(100svh-104px)] w-full flex-col items-center justify-center rounded-3xl border border-[#0A4FB0] bg-[#03142E] px-8 py-14 text-center shadow-[0_0_28px_rgba(30,144,255,0.2)] sm:px-14"
+                className="pointer-events-auto flex min-h-[calc(100svh-104px)] w-full flex-col items-center justify-center rounded-3xl border border-[#7a00b8]/70 bg-[#0b0820] px-8 py-14 text-center shadow-[0_0_34px_rgba(122,0,184,0.28),0_0_16px_rgba(255,0,85,0.16)] sm:px-14"
               >
-                <p className="text-base sm:text-lg font-semibold tracking-wide text-[var(--sun)] mb-4">
+                <p className="text-base sm:text-lg font-semibold tracking-wide bg-gradient-to-r from-[#5ca8ff] via-[#d275ff] to-[#ff4d88] bg-clip-text text-transparent mb-4">
                   Mission team
                 </p>
                 <h1 className="text-[clamp(2.8rem,7vw,5.4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
@@ -646,14 +658,17 @@ export default function App() {
           </section>
         )}
 
-        {/* PAGE 5: Debris Simulation (Earth, satellite & debris only; Visionary View; timeline scrubber) */}
+        {/* PAGE 3: Debris Simulation (Earth, satellite & debris only; Visionary View; Check Speed; timeline scrubber) */}
         {route.page === 'debris-sim' && (
           <DebrisSimPage
             simSec={debrisSimSec}
             simSpeed={debrisSimSpeed}
             isPlaying={debrisSimPlaying}
             visionaryMode={visionaryMode}
+            speedCheckMode={speedCheckMode}
             onToggleVisionary={() => setVisionaryMode((v) => !v)}
+            onToggleSpeedCheck={() => setSpeedCheckMode((s) => !s)}
+            onRegisterSpeedUpdater={handleRegisterSpeedUpdater}
             onTogglePlay={() => setDebrisSimPlaying((p) => !p)}
             onSpeedChange={(spd) => {
               setDebrisSimSpeed(spd);

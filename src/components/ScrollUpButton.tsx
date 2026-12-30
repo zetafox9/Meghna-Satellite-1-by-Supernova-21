@@ -43,7 +43,7 @@ export function ScrollUpButton({
       data-testid={testId}
       onClick={handleClick}
       aria-label="Scroll up to 3D view"
-      className="pointer-events-auto fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center gap-1.5 rounded-full border border-[#0A4FB0] bg-[#03142E]/95 px-4 py-2 text-xs font-semibold text-[var(--ink)] shadow-[0_0_16px_rgba(30,144,255,0.28)] transition-colors hover:border-[#1E90FF] hover:text-white cursor-pointer"
+      className="floating-control-pill pointer-events-auto fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center gap-1.5 rounded-full border border-[#7a00b8]/60 px-4 py-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[#ff0055] hover:text-white cursor-pointer"
     >
       <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
       Scroll up

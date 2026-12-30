@@ -170,6 +170,7 @@ test('parseHashRoute and routeToHash map all 6 navigation destinations', () => {
   assert.deepEqual(parseHashRoute(''), { page: 'homepage', nav: 'homepage' });
   assert.deepEqual(parseHashRoute('#/'), { page: 'homepage', nav: 'homepage' });
   assert.deepEqual(parseHashRoute('#/homepage'), { page: 'homepage', nav: 'homepage' });
+  assert.deepEqual(parseHashRoute('#/team'), { page: 'homepage', nav: 'homepage' });
   assert.deepEqual(parseHashRoute('#/dashboard'), { page: 'dashboard', nav: 'dashboard' });
   assert.deepEqual(parseHashRoute('#/satellites'), { page: 'satellites', nav: 'satellites' });
   assert.deepEqual(parseHashRoute('#/tracking'), { page: 'tracking', nav: 'tracking' });
@@ -181,7 +182,7 @@ test('parseHashRoute and routeToHash map all 6 navigation destinations', () => {
   assert.deepEqual(parseHashRoute('#/alerts'), { page: 'homepage', nav: 'homepage' });
   assert.deepEqual(parseHashRoute('#/unknown'), { page: 'homepage', nav: 'homepage' });
 
-  assert.equal(routeToHash('homepage'), '#/homepage');
+  assert.equal(routeToHash('homepage'), '#/team');
   assert.equal(routeToHash('dashboard'), '#/dashboard');
   assert.equal(routeToHash('satellites'), '#/satellites');
   assert.equal(routeToHash('tracking'), '#/tracking');

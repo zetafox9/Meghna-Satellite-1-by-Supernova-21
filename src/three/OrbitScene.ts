@@ -17,8 +17,10 @@ import {
 import { createDebrisModel, createEarthAssembly, createSatelliteModel } from './models';
 import { createDebrisSimAssembly, DebrisSimAssembly } from './debrisSimVisuals';
 import {
+  DEBRIS_SIM_ITEMS,
   SAT_COLLAPSE_SEC,
   SIM_TOTAL_DURATION_SEC,
+  getDebrisPositionAt,
   getSimSatelliteNextPos,
   getSimSatellitePos,
 } from '../lib/debrisSimulation';
@@ -33,6 +35,14 @@ import DAY_MAP_URL from '../assets/images/earth_day_map_1798455685188.jpg';
 import CLOUD_MAP_URL from '../assets/images/earth_clouds_map_1798455685200.jpg';
 import NIGHT_MAP_URL from '../assets/images/earth_night_map_1798455685214.jpg';
 
+export interface ProjectedDebrisItem {
+  id: string;
+  x: number;
+  y: number;
+  visible: boolean;
+  simSec: number;
+}
+
 export interface SceneState {
   mode: CameraMode;
   timeHours: number;
@@ -46,6 +56,7 @@ export interface SceneState {
   satelliteSpeed: number;
   debrisSimSpeed?: number;
   visionaryMode?: boolean;
+  speedCheckMode?: boolean;
   isPlaying?: boolean;
   sidebarOffsetPx?: number;
 }
@@ -68,6 +79,7 @@ const _vNadir = new THREE.Vector3();
 const _vAxis = new THREE.Vector3();
 const _vSwathPos = new THREE.Vector3();
 const _vUpZero = new THREE.Vector3(0, 1, 0);
+const _vProj = new THREE.Vector3();
 const _qTilt = new THREE.Quaternion();
 const _qStarStream = new THREE.Quaternion();
 const _qNebulaStream = new THREE.Quaternion();
@@ -174,6 +186,14 @@ export class OrbitSceneController {
   private disposables: Array<{ dispose: () => void }> = [];
 
   private onTextureReady?: () => void;
+  private speedOverlayCb?: (items: ProjectedDebrisItem[]) => void;
+  private speedOverlayBuffer: ProjectedDebrisItem[] = DEBRIS_SIM_ITEMS.map((item) => ({
+    id: item.id,
+    x: 0,
+    y: 0,
+    visible: false,
+    simSec: 0,
+  }));
 
   constructor(container: HTMLElement, initialState: SceneState, onTextureReady?: () => void) {
     this.container = container;
@@ -221,11 +241,11 @@ export class OrbitSceneController {
     this.disposables.push(envTex);
     pmrem.dispose();
 
-    // Warm sunlit key light + cool space HemisphereLight fill + warm rim light
-    const hemi = new THREE.HemisphereLight(0x9bc4f2, 0x3b2416, 0.78);
-    const sunLight = new THREE.DirectionalLight(0xffe9c7, 2.55);
+    // Bright sunlit key light + subtle cool-violet space fill + crisp blue-white rim light for metallic PBR glints
+    const hemi = new THREE.HemisphereLight(0xa8c8ff, 0x3b243c, 0.92);
+    const sunLight = new THREE.DirectionalLight(0xfff1d8, 3.05);
     sunLight.position.copy(_sunPos);
-    const rimLight = new THREE.DirectionalLight(0x7fd1bd, 0.65);
+    const rimLight = new THREE.DirectionalLight(0x8a9eff, 1.05);
     rimLight.position.set(2.8, -1.2, 2.6);
     this.scene.add(hemi, sunLight, rimLight);
 
@@ -520,17 +540,17 @@ export class OrbitSceneController {
     canvas.height = h;
     const ctx = canvas.getContext('2d')!;
 
-    ctx.fillStyle = '#01040b';
+    ctx.fillStyle = '#03030d';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle diagonal Milky Way & cyan/indigo dust wisps matching reference screenshot
+    // Subtle deep electric blue -> royal purple -> neon magenta cosmic dust wisps
     const wisps: Array<{ x: number; y: number; rx: number; ry: number; color: string; rot: number }> = [
-      { x: 0.2, y: 0.72, rx: 0.38, ry: 0.14, color: 'rgba(28, 78, 168, 0.26)', rot: -0.36 },
-      { x: 0.44, y: 0.56, rx: 0.44, ry: 0.17, color: 'rgba(18, 56, 134, 0.22)', rot: -0.32 },
-      { x: 0.76, y: 0.32, rx: 0.4, ry: 0.15, color: 'rgba(34, 92, 188, 0.28)', rot: -0.36 },
-      { x: 0.88, y: 0.68, rx: 0.3, ry: 0.12, color: 'rgba(20, 54, 122, 0.2)', rot: -0.25 },
-      { x: 0.14, y: 0.26, rx: 0.26, ry: 0.12, color: 'rgba(18, 48, 108, 0.18)', rot: 0.22 },
-      { x: 0.62, y: 0.44, rx: 0.28, ry: 0.08, color: 'rgba(82, 158, 240, 0.15)', rot: -0.34 },
+      { x: 0.2, y: 0.72, rx: 0.38, ry: 0.14, color: 'rgba(0, 82, 255, 0.26)', rot: -0.36 },
+      { x: 0.44, y: 0.56, rx: 0.44, ry: 0.17, color: 'rgba(75, 0, 130, 0.24)', rot: -0.32 },
+      { x: 0.76, y: 0.32, rx: 0.4, ry: 0.15, color: 'rgba(122, 0, 184, 0.24)', rot: -0.36 },
+      { x: 0.88, y: 0.68, rx: 0.3, ry: 0.12, color: 'rgba(255, 0, 85, 0.14)', rot: -0.25 },
+      { x: 0.14, y: 0.26, rx: 0.26, ry: 0.12, color: 'rgba(0, 82, 255, 0.18)', rot: 0.22 },
+      { x: 0.62, y: 0.44, rx: 0.28, ry: 0.08, color: 'rgba(196, 20, 148, 0.15)', rot: -0.34 },
     ];
     for (const wp of wisps) {
       ctx.save();
@@ -736,7 +756,11 @@ export class OrbitSceneController {
           this.orbitZoom = 1.04;
         }
       } else if (next.mode && next.mode !== prevMode) {
-        this.camTransitionBoost = 1.1;
+        if (next.mode === 'satellite' || prevMode === 'satellite') {
+          this.camInitialized = false;
+        } else {
+          this.camTransitionBoost = 1.1;
+        }
       }
       this.lastViewOffsetKey = '';
       this.updateSceneDataAttributes(true);
@@ -764,6 +788,10 @@ export class OrbitSceneController {
       this.camera.position,
       Boolean(this.state.visionaryMode)
     );
+  }
+
+  public setSpeedOverlayCallback(cb?: (items: ProjectedDebrisItem[]) => void): void {
+    this.speedOverlayCb = cb;
   }
 
   public setDebrisSimSec(sec: number): void {
@@ -1142,8 +1170,8 @@ export class OrbitSceneController {
     const burning = !isDebrisSim && st.burnPreview && t >= st.deadlineHour;
     const satRadius = burning ? BURN_ORBIT_RADIUS : BASE_ORBIT_RADIUS;
 
-    // Deep space blue-black background across all views (matches reference screenshot)
-    const targetClear = isDebrisSim ? 0x01040b : 0x030916;
+    // Deep space dark-indigo background matching the global gradient theme
+    const targetClear = isDebrisSim ? 0x03030d : 0x040412;
     if (this.currentClearColor !== targetClear) {
       this.currentClearColor = targetClear;
       this.renderer.setClearColor(targetClear, 1);
@@ -1533,6 +1561,40 @@ export class OrbitSceneController {
     this.earth.updateSunDirection(_vTmp);
 
     this.renderer.render(this.scene, this.camera);
+
+    // Zero-React-setState 3D-to-2D projection for Check Speed debris overlays
+    if (this.speedOverlayCb) {
+      if (isDebrisSim && st.speedCheckMode) {
+        const w = this.container.clientWidth || this.viewportW;
+        const h = this.container.clientHeight || this.viewportH;
+        for (let i = 0; i < DEBRIS_SIM_ITEMS.length; i++) {
+          const item = DEBRIS_SIM_ITEMS[i];
+          const p = getDebrisPositionAt(item, this.debrisSimSec);
+          _vProj.set(p[0], p[1], p[2]);
+          _vProj.project(this.camera);
+          const inFront = _vProj.z >= -1 && _vProj.z <= 1;
+          const sx = (_vProj.x * 0.5 + 0.5) * w;
+          const sy = (-_vProj.y * 0.5 + 0.5) * h;
+          const entry = this.speedOverlayBuffer[i];
+          entry.x = sx;
+          entry.y = sy;
+          entry.visible = inFront && sx >= -40 && sx <= w + 40 && sy >= -40 && sy <= h + 40;
+          entry.simSec = this.debrisSimSec;
+        }
+        this.speedOverlayCb(this.speedOverlayBuffer);
+      } else {
+        let anyVisible = false;
+        for (let i = 0; i < this.speedOverlayBuffer.length; i++) {
+          if (this.speedOverlayBuffer[i].visible) {
+            this.speedOverlayBuffer[i].visible = false;
+            anyVisible = true;
+          }
+        }
+        if (anyVisible) {
+          this.speedOverlayCb(this.speedOverlayBuffer);
+        }
+      }
+    }
   }
 
   public dispose(): void {

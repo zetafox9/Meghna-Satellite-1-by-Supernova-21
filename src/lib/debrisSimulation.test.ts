@@ -5,6 +5,7 @@ import {
   SAT_COLLAPSE_SEC,
   SIM_ATMOSPHERE_RADIUS,
   SIM_TOTAL_DURATION_SEC,
+  computeDebrisSpeedTelemetry,
   dist3,
   evaluateDebrisSnapshot,
   getDebrisPositionAt,
@@ -73,4 +74,26 @@ test('evaluateDebrisSnapshot transitions cleanly into impacted_sat at SAT_COLLAP
   assert.equal(postSat.satHitActive, true);
   assert.equal(postSat.phase, 'impacted_sat');
   assert.ok(postSat.satHitAge >= 0.34);
+});
+
+test('computeDebrisSpeedTelemetry reports LEO velocities and impact Δv loss for DEB-02', () => {
+  const hitter = DEBRIS_SIM_ITEMS.find((d) => d.hitsSatellite)!;
+  const misser = DEBRIS_SIM_ITEMS.find((d) => !d.hitsSatellite)!;
+
+  const pre = computeDebrisSpeedTelemetry(hitter, 1.0);
+  assert.equal(pre.impactOccurred, false);
+  assert.equal(pre.deltaVLossKms, 0);
+  assert.ok(pre.currentSpeedKms >= 12.0 && pre.currentSpeedKms <= 14.0);
+  assert.equal(pre.currentSpeedKmh, Math.round(pre.currentSpeedKms * 3600));
+
+  const post = computeDebrisSpeedTelemetry(hitter, SAT_COLLAPSE_SEC + 1.5);
+  assert.equal(post.impactOccurred, true);
+  assert.ok(post.deltaVLossKms > 3.5);
+  assert.ok(post.currentSpeedKms < post.preImpactSpeedKms);
+  assert.ok(Math.abs(post.currentSpeedKms - (post.postImpactSpeedKms ?? 0)) < 0.05);
+
+  const flyby = computeDebrisSpeedTelemetry(misser, 4.1);
+  assert.equal(flyby.impactOccurred, false);
+  assert.equal(flyby.postImpactSpeedKms, null);
+  assert.ok(flyby.currentSpeedKms >= 7.5 && flyby.currentSpeedKms <= 14.5);
 });

@@ -334,6 +334,7 @@ export function parseHashRoute(hash: string): ParsedRoute {
     case 'analytics':
     case 'data-analytics':
       return { page: 'analytics', nav: 'analytics' };
+    case 'team':
     case 'homepage':
     default:
       return { page: 'homepage', nav: 'homepage' };
@@ -343,7 +344,7 @@ export function parseHashRoute(hash: string): ParsedRoute {
 export function routeToHash(nav: NavTarget): string {
   switch (nav) {
     case 'homepage':
-      return '#/homepage';
+      return '#/team';
     case 'dashboard':
       return '#/dashboard';
     case 'satellites':

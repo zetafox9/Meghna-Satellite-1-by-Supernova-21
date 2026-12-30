@@ -10,7 +10,11 @@ import {
   getSimSatellitePos,
 } from '../lib/debrisSimulation';
 import { createDebrisModel } from './models';
-import { createGoldMliTextures, createSolarPanelTextures } from './proceduralTextures';
+import {
+  createBrushedMetalTextures,
+  createGoldMliTextures,
+  createSolarPanelTextures,
+} from './proceduralTextures';
 
 function seededUnit(seed: number): number {
   const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
@@ -226,9 +230,9 @@ export function createDebrisSimAssembly(
     }
     const trailGeo = new THREE.BufferGeometry().setFromPoints(pts);
     const trailMat = new THREE.LineBasicMaterial({
-      color: item.hitsSatellite ? 0x39ff14 : 0xff073a,
+      color: item.hitsSatellite ? 0xff073a : 0x39ff14,
       transparent: true,
-      opacity: item.hitsSatellite ? 0.9 : 0.65,
+      opacity: item.hitsSatellite ? 0.92 : 0.65,
       depthWrite: false,
     });
     const trailLine = new THREE.Line(trailGeo, trailMat);
@@ -395,38 +399,53 @@ export function createDebrisSimAssembly(
   // 3. Collapsing Meghna-Sat 1 structural wreckage pieces (detached bus halves, snapped solar wings, dish, nozzle, struts)
   const goldTex = createGoldMliTextures(maxAniso);
   const solarTex = createSolarPanelTextures(maxAniso);
+  const brushedTex = createBrushedMetalTextures(maxAniso);
   disposables.push(
     goldTex.map,
     goldTex.bumpMap,
     goldTex.roughnessMap,
     solarTex.map,
-    solarTex.roughnessMap
+    solarTex.roughnessMap,
+    brushedTex.map,
+    brushedTex.bumpMap,
+    brushedTex.roughnessMap
   );
 
-  const busMat = new THREE.MeshStandardMaterial({
+  const busMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffefc2,
     map: goldTex.map,
     bumpMap: goldTex.bumpMap,
-    bumpScale: 0.012,
+    bumpScale: 0.014,
     roughnessMap: goldTex.roughnessMap,
-    metalness: 0.82,
-    roughness: 0.35,
+    metalness: 0.94,
+    roughness: 0.25,
+    envMapIntensity: 1.45,
   });
-  const solarMat = new THREE.MeshStandardMaterial({
+  const solarMat = new THREE.MeshPhysicalMaterial({
     map: solarTex.map,
     roughnessMap: solarTex.roughnessMap,
-    metalness: 0.55,
-    roughness: 0.25,
+    metalness: 0.72,
+    roughness: 0.18,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 1.5,
     side: THREE.DoubleSide,
   });
-  const metalMat = new THREE.MeshStandardMaterial({
-    color: 0xbac4cf,
-    metalness: 0.85,
-    roughness: 0.28,
+  const metalMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd0d9e2,
+    map: brushedTex.map,
+    bumpMap: brushedTex.bumpMap,
+    bumpScale: 0.004,
+    roughnessMap: brushedTex.roughnessMap,
+    metalness: 0.92,
+    roughness: 0.24,
+    envMapIntensity: 1.45,
   });
-  const scorchedMat = new THREE.MeshStandardMaterial({
+  const scorchedMat = new THREE.MeshPhysicalMaterial({
     color: 0x3b3432,
-    metalness: 0.6,
-    roughness: 0.72,
+    metalness: 0.72,
+    roughness: 0.52,
+    envMapIntensity: 1.0,
   });
   disposables.push(busMat, solarMat, metalMat, scorchedMat);
 
@@ -520,13 +539,14 @@ export function createDebrisSimAssembly(
         const rt = runtimes[i];
         rt.trailLine.visible = visionaryMode;
         if (visionaryMode) {
-          const overrideMat = rt.item.hitsSatellite ? neonGreenMat : neonRedMat;
+          // Neon RED for satellite-hitting debris (DEB-02), Neon GREEN for missed/passing debris
+          const overrideMat = rt.item.hitsSatellite ? neonRedMat : neonGreenMat;
           for (let j = 0; j < rt.meshes.length; j++) {
             rt.meshes[j].mesh.material = overrideMat;
           }
-          rt.glowMat.color.setHex(rt.item.hitsSatellite ? 0x39ff14 : 0xff073a);
+          rt.glowMat.color.setHex(rt.item.hitsSatellite ? 0xff073a : 0x39ff14);
           rt.glowMat.opacity = rt.item.hitsSatellite ? 0.96 : 0.84;
-          rt.trailMat.color.setHex(rt.item.hitsSatellite ? 0x39ff14 : 0xff073a);
+          rt.trailMat.color.setHex(rt.item.hitsSatellite ? 0xff073a : 0x39ff14);
         } else {
           for (let j = 0; j < rt.meshes.length; j++) {
             rt.meshes[j].mesh.material = rt.meshes[j].origMaterial;

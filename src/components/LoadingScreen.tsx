@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 
 interface LoadingScreenProps {
   visible: boolean;
@@ -8,30 +9,44 @@ interface LoadingScreenProps {
 
 const HORIZON_BG_URL = `${import.meta.env.BASE_URL}assets/aistudio/image_86f726e6.png`;
 
-const LOADER_METEORS = [
-  { top: '10%', left: '78%', len: 150, dur: '2.8s', delay: '0s', angle: '148deg', color: '#ffd996' },
-  { top: '20%', left: '96%', len: 185, dur: '3.4s', delay: '0.9s', angle: '152deg', color: '#a8e8ff' },
-  { top: '7%', left: '54%', len: 130, dur: '2.6s', delay: '1.7s', angle: '145deg', color: '#fff2d8' },
-  { top: '34%', left: '98%', len: 165, dur: '3.1s', delay: '2.1s', angle: '155deg', color: '#ffb580' },
-  { top: '56%', left: '86%', len: 140, dur: '2.9s', delay: '0.45s', angle: '150deg', color: '#c8f1ff' },
-  { top: '24%', left: '42%', len: 115, dur: '2.5s', delay: '1.35s', angle: '149deg', color: '#ffe5a8' },
-];
+// Deterministic upward-rushing vertical speed streaks (stars, wind lines & plasma trails)
+function seeded(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+}
 
-const LOADER_STARS = Array.from({ length: 48 }, (_, i) => {
-  const s1 = Math.sin(i * 19.7 + 1.3) * 43758.5453;
-  const s2 = Math.sin(i * 41.3 + 2.9) * 43758.5453;
-  const s3 = Math.sin(i * 73.1 + 4.1) * 43758.5453;
+const SPEED_STREAKS = Array.from({ length: 58 }, (_, i) => {
+  const r1 = seeded(i * 3.1 + 0.7);
+  const r2 = seeded(i * 7.3 + 2.1);
+  const r3 = seeded(i * 11.9 + 4.3);
+  const isPlasma = i % 7 === 0;
+  const isWarm = i % 11 === 0;
+  const palette = isWarm
+    ? 'linear-gradient(180deg, #fff6e0 0%, rgba(255,155,70,0.85) 38%, rgba(255,0,85,0) 100%)'
+    : isPlasma
+      ? 'linear-gradient(180deg, #ff5ca8 0%, rgba(122,0,184,0.85) 45%, rgba(0,82,255,0) 100%)'
+      : i % 3 === 0
+        ? 'linear-gradient(180deg, #b8dcff 0%, rgba(0,82,255,0.8) 40%, rgba(0,82,255,0) 100%)'
+        : 'linear-gradient(180deg, #ffffff 0%, rgba(196,178,255,0.55) 45%, rgba(255,255,255,0) 100%)';
+
   return {
-    left: `${(s1 - Math.floor(s1)) * 100}%`,
-    // Concentrate most stars in the upper dark space & upper atmosphere band
-    top: `${(s2 - Math.floor(s2)) * 58}%`,
-    size: 1.4 + (s3 - Math.floor(s3)) * 2.2,
-    delay: `${(s3 - Math.floor(s3)) * 3.2}s`,
-    dur: `${2.2 + (s1 - Math.floor(s1)) * 2.8}s`,
+    left: `${(r1 * 100).toFixed(2)}%`,
+    height: isPlasma ? 140 + r2 * 160 : 52 + r2 * 125,
+    width: isPlasma ? 2.5 + r3 * 2.2 : 1 + r3 * 1.4,
+    dur: isPlasma ? 0.52 + r2 * 0.42 : 0.4 + r1 * 0.55,
+    delay: -(r3 * 1.8),
+    opacity: isPlasma ? 0.85 : 0.35 + r2 * 0.55,
+    background: palette,
   };
 });
 
 export function LoadingScreen({ visible, progress, ready, onEnter }: LoadingScreenProps) {
+  const pct = Math.min(100, Math.max(0, progress));
+  const settled = pct >= 99 || ready;
+
+  // Smooth aerodynamic deceleration intensity (1 at start -> 0 when settled)
+  const fallIntensity = settled ? 0 : Math.max(0.18, 1 - pct / 115);
+
   return (
     <div
       data-testid="loading-screen"
@@ -40,147 +55,194 @@ export function LoadingScreen({ visible, progress, ready, onEnter }: LoadingScre
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
       style={{
-        backgroundColor: '#02050c',
-        backgroundImage: `linear-gradient(180deg, rgba(1,4,10,0.28) 0%, rgba(4,12,28,0.18) 48%, rgba(4,10,20,0.16) 78%, rgba(2,4,8,0.42) 100%), url("${HORIZON_BG_URL}")`,
+        backgroundColor: '#02020b',
+        backgroundImage: `linear-gradient(180deg, rgba(2,2,14,0.68) 0%, rgba(16,4,36,0.48) 52%, rgba(24,4,28,0.52) 82%, rgba(2,2,10,0.72) 100%), url("${HORIZON_BG_URL}")`,
         backgroundSize: 'cover',
         backgroundPosition: 'center bottom',
         backgroundRepeat: 'no-repeat',
       }}
     >
-      {/* Slowly drifting atmospheric glows complementing the blue & amber horizon */}
+      {/* Ambient upward-rushing electric blue / royal purple / magenta atmospheric glow */}
       <div
         aria-hidden="true"
-        className="loader-nebula pointer-events-none absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full opacity-35"
+        className="loader-nebula pointer-events-none absolute -top-28 -left-24 h-[460px] w-[460px] rounded-full"
         style={{
-          background: 'radial-gradient(circle, rgba(64,156,255,0.42) 0%, rgba(30,90,180,0.1) 55%, transparent 72%)',
+          background:
+            'radial-gradient(circle, rgba(0,82,255,0.46) 0%, rgba(75,0,130,0.22) 52%, transparent 72%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="loader-nebula-slow pointer-events-none absolute -bottom-24 -right-20 h-[460px] w-[460px] rounded-full opacity-30"
+        className="loader-nebula-slow pointer-events-none absolute -bottom-28 -right-20 h-[480px] w-[480px] rounded-full"
         style={{
-          background: 'radial-gradient(circle, rgba(240,120,60,0.42) 0%, rgba(220,70,32,0.1) 55%, transparent 72%)',
+          background:
+            'radial-gradient(circle, rgba(255,0,85,0.42) 0%, rgba(122,0,184,0.2) 52%, transparent 72%)',
         }}
       />
 
-      {/* Twinkling starfield across upper space sky */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {LOADER_STARS.map((st, idx) => (
+      {/* High-speed vertical wind/star/debris streaks rushing UPWARD past the stationary card */}
+      <div
+        aria-hidden="true"
+        data-testid="loader-fall-streaks"
+        className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700"
+        style={{ opacity: settled ? 0.16 : 0.95 }}
+      >
+        {SPEED_STREAKS.map((st, idx) => (
           <span
             key={idx}
-            className="loader-star absolute rounded-full bg-[#eef6ff]"
-            style={{
-              left: st.left,
-              top: st.top,
-              width: `${st.size}px`,
-              height: `${st.size}px`,
-              animationDelay: st.delay,
-              animationDuration: st.dur,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Animated meteors streaking across the horizon sky */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {LOADER_METEORS.map((m, idx) => (
-          <span
-            key={idx}
-            className="loader-meteor absolute block h-[2px] rounded-full"
+            className="reentry-streak absolute top-0 block rounded-full"
             style={
               {
-                top: m.top,
-                left: m.left,
-                width: `${m.len}px`,
-                transformOrigin: 'left center',
-                background: `linear-gradient(90deg, #ffffff 0%, ${m.color} 28%, rgba(255,255,255,0) 100%)`,
-                animationDuration: m.dur,
-                animationDelay: m.delay,
-                '--m-angle': m.angle,
-              } as React.CSSProperties
+                left: st.left,
+                width: `${st.width}px`,
+                height: `${st.height}px`,
+                background: st.background,
+                animationDuration: `${settled ? st.dur * 3.4 : st.dur}s`,
+                animationDelay: `${st.delay}s`,
+                '--s-opacity': st.opacity,
+              } as CSSProperties
             }
           />
         ))}
       </div>
 
-      {/* Rotating concentric orbital rings framing the central card */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="loader-orbit-ring relative h-[560px] w-[560px] sm:h-[640px] sm:w-[640px] rounded-full border border-[rgba(154,216,255,0.22)]">
-          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[var(--sat)] shadow-[0_0_16px_rgba(124,230,210,0.9)]" />
-        </div>
-        <div className="loader-orbit-ring-reverse absolute h-[430px] w-[430px] sm:h-[500px] sm:w-[500px] rounded-full border border-dashed border-[rgba(242,124,84,0.28)]">
-          <span className="absolute top-1/2 -right-1 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[var(--deb)] shadow-[0_0_12px_rgba(242,124,84,0.9)]" />
-        </div>
-      </div>
+      {/* Stationary centered wrapper holding card + atmospheric re-entry heat slipstream */}
+      <div className="relative z-10 flex w-full max-w-[560px] items-center justify-center">
+        {/* Upward-sweeping plasma slipstream wrapping left & right sides of the stationary box */}
+        <div
+          aria-hidden="true"
+          className="reentry-plasma-plume pointer-events-none absolute -inset-x-6 -bottom-10 top-6 rounded-[2.6rem] transition-opacity duration-700"
+          style={{
+            opacity: fallIntensity * 0.85,
+            background:
+              'radial-gradient(ellipse 64% 50% at 50% 98%, rgba(255,0,85,0.55) 0%, rgba(122,0,184,0.34) 44%, rgba(0,82,255,0.12) 68%, transparent 82%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="reentry-plasma-plume pointer-events-none absolute -bottom-12 left-[12%] h-28 w-[76%] rounded-full transition-opacity duration-700"
+          style={{
+            opacity: fallIntensity * 0.95,
+            background:
+              'radial-gradient(ellipse at 50% 0%, rgba(255,214,170,0.8) 0%, rgba(255,0,85,0.52) 38%, rgba(122,0,184,0.22) 68%, transparent 100%)',
+          }}
+        />
 
-      {/* Moved intro card (strictly NO "OrbitGuard 3D" label) */}
-      <div className="loader-card relative z-10 w-full max-w-[560px] rounded-2xl border border-[rgba(114,178,232,0.2)] bg-[rgba(7,15,29,0.86)] p-8 sm:p-11">
-        <h1 className="text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#f3f7fb] [text-wrap:balance]">
-          Move, wait, or stay?
-        </h1>
-        <p className="mt-5 text-sm sm:text-base leading-[1.72] text-[#b4c9dc]">
-          A dead rocket fragment is predicted to pass 420 m from Meghna-Sat 1 in 26 hours. Scrub through the night and inspect the realistic 3D Earth or rotate freely around the satellite.
-        </p>
+        {/* Side vertical wind trails hugging the card edges as air rushes upward */}
+        <span
+          aria-hidden="true"
+          className="reentry-plasma-plume pointer-events-none absolute -left-2.5 bottom-0 h-[85%] w-[3px] rounded-full transition-opacity duration-700"
+          style={{
+            opacity: fallIntensity * 0.9,
+            background:
+              'linear-gradient(0deg, #ffb4c8 0%, #ff0055 25%, #7a00b8 62%, transparent 100%)',
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="reentry-plasma-plume pointer-events-none absolute -right-2.5 bottom-0 h-[85%] w-[3px] rounded-full transition-opacity duration-700"
+          style={{
+            opacity: fallIntensity * 0.9,
+            background:
+              'linear-gradient(0deg, #b8dcff 0%, #0052ff 25%, #7a00b8 62%, transparent 100%)',
+          }}
+        />
 
-        <div className="mt-7 pt-6 border-t border-[rgba(127,200,248,0.12)] text-xs sm:text-sm leading-[1.75] text-[#b4c9dc]">
-          <p>
-            <strong className="font-semibold text-[#f3f7fb]">Supernova-21</strong>
+        {/* Physically centered loading card with subtle aerodynamic micro-shake that settles at 100% */}
+        <div
+          data-testid="loader-card"
+          className={`relative w-full overflow-hidden rounded-2xl border bg-[rgba(9,6,26,0.9)] p-8 sm:p-11 ${
+            settled ? 'reentry-settled border-[#7a00b8]/70' : 'reentry-shake border-[#a855f7]/60'
+          }`}
+          style={{
+            boxShadow: settled
+              ? '0 24px 64px rgba(0,0,0,0.72), 0 0 34px rgba(122,0,184,0.34), 0 0 18px rgba(0,82,255,0.22)'
+              : '0 24px 64px rgba(0,0,0,0.72), 0 14px 40px rgba(255,0,85,0.42), 0 -4px 26px rgba(0,82,255,0.26), inset 0 -10px 26px rgba(255,0,85,0.24)',
+          }}
+        >
+          {/* Top gradient accent hairline */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+            style={{
+              background: 'linear-gradient(90deg, #0052ff 0%, #7a00b8 52%, #ff0055 100%)',
+            }}
+          />
+
+          {/* Glowing atmospheric friction heat rim along the bottom edge */}
+          <span
+            aria-hidden="true"
+            className="reentry-heat-rim pointer-events-none absolute inset-x-0 bottom-0 h-[4px] transition-opacity duration-700"
+            style={{
+              opacity: settled ? 0.35 : 1,
+              background:
+                'linear-gradient(90deg, rgba(0,82,255,0.35) 0%, #ff0055 24%, #ffe0b8 50%, #ff0055 76%, rgba(122,0,184,0.4) 100%)',
+              boxShadow: '0 0 18px rgba(255,0,85,0.9), 0 0 8px rgba(255,214,170,0.85)',
+            }}
+          />
+
+          <h1 className="text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#f7f2fc] [text-wrap:balance]">
+            Move, wait, or stay?
+          </h1>
+          <p className="mt-5 text-sm sm:text-base leading-[1.72] text-[#cabce0]">
+            A dead rocket fragment is predicted to pass 420 m from Meghna-Sat 1 in 26 hours. Scrub through the night and inspect the realistic 3D Earth or rotate freely around the satellite.
           </p>
-        </div>
 
-        <div className="mt-7">
-          <div className="flex items-center justify-between text-xs text-[#b4c9dc] mb-3">
-            <span>{ready ? 'Scene ready' : 'Loading solar system, Earth, and meteors…'}</span>
-            <span className="font-mono-num">{Math.round(progress)}%</span>
+          <div className="mt-7 pt-6 border-t border-[rgba(122,0,184,0.3)] text-xs sm:text-sm leading-[1.75] text-[#cabce0]">
+            <p>
+              <strong className="font-semibold text-[#f7f2fc]">Supernova-21</strong>
+            </p>
           </div>
-          <div className="relative pt-4">
-            <div
-              data-testid="loader-bd-satellite"
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 transition-all duration-300 ease-out"
-              style={{ left: `${Math.min(100, Math.max(0, progress))}%` }}
-            >
-              <svg
-                width="32"
-                height="18"
-                viewBox="0 0 32 18"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="block drop-shadow-[0_0_6px_rgba(30,144,255,0.65)]"
-              >
-                {/* Solar wing */}
-                <rect x="0.5" y="6.5" width="7" height="5" rx="0.6" fill="#1E5AA8" stroke="#8CC8FF" strokeWidth="0.7" />
-                <line x1="4" y1="6.5" x2="4" y2="11.5" stroke="#8CC8FF" strokeWidth="0.5" />
-                {/* Connecting boom */}
-                <line x1="7.5" y1="9" x2="9.5" y2="9" stroke="#d5e6f7" strokeWidth="1" />
-                {/* Satellite body */}
-                <rect x="9.5" y="5.5" width="6" height="7" rx="1" fill="#e5eef7" stroke="#6d8ba8" strokeWidth="0.7" />
-                <circle cx="12.5" cy="9" r="1.2" fill="#1E90FF" />
-                {/* Flag boom */}
-                <line x1="15.5" y1="9" x2="18.2" y2="9" stroke="#d5e6f7" strokeWidth="0.9" />
-                {/* Bangladesh flag (green field, red circle slightly left of centre) */}
-                <rect x="18.2" y="4.5" width="13.2" height="8" rx="0.6" fill="#006A4E" stroke="#cfe8df" strokeWidth="0.4" />
-                <circle cx="24" cy="8.5" r="2.5" fill="#F42A41" />
-              </svg>
-            </div>
 
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#050c17] border border-[rgba(127,200,248,0.12)]">
+          <div className="mt-7">
+            <div className="flex items-center justify-between text-xs text-[#d6c8eb] mb-3">
+              <span>{ready ? 'Descent stabilized · Scene ready' : 'Entering orbit · Loading 3D Earth & debris…'}</span>
+              <span className="font-mono-num font-semibold text-white">{Math.round(pct)}%</span>
+            </div>
+            <div className="relative pt-4">
               <div
-                className="loader-progress-bar h-full rounded-full transition-all duration-300 ease-out"
-                style={{ width: `${Math.min(100, Math.max(6, progress))}%` }}
-              />
+                data-testid="loader-bd-satellite"
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 transition-all duration-300 ease-out"
+                style={{ left: `${pct}%` }}
+              >
+                <svg
+                  width="32"
+                  height="18"
+                  viewBox="0 0 32 18"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="block drop-shadow-[0_0_8px_rgba(255,0,85,0.75)]"
+                >
+                  <rect x="0.5" y="6.5" width="7" height="5" rx="0.6" fill="#0052ff" stroke="#a6c8ff" strokeWidth="0.7" />
+                  <line x1="4" y1="6.5" x2="4" y2="11.5" stroke="#a6c8ff" strokeWidth="0.5" />
+                  <line x1="7.5" y1="9" x2="9.5" y2="9" stroke="#e8dcf8" strokeWidth="1" />
+                  <rect x="9.5" y="5.5" width="6" height="7" rx="1" fill="#f3ecfb" stroke="#7a00b8" strokeWidth="0.7" />
+                  <circle cx="12.5" cy="9" r="1.2" fill="#ff0055" />
+                  <line x1="15.5" y1="9" x2="18.2" y2="9" stroke="#e8dcf8" strokeWidth="0.9" />
+                  <rect x="18.2" y="4.5" width="13.2" height="8" rx="0.6" fill="#006A4E" stroke="#cfe8df" strokeWidth="0.4" />
+                  <circle cx="24" cy="8.5" r="2.5" fill="#F42A41" />
+                </svg>
+              </div>
+
+              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#050314] border border-[rgba(122,0,184,0.35)]">
+                <div
+                  className="loader-progress-bar h-full rounded-full transition-all duration-300 ease-out"
+                  style={{ width: `${Math.max(6, pct)}%` }}
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="mt-8 flex justify-end">
-          <button
-            type="button"
-            onClick={onEnter}
-            className="whitespace-nowrap shrink-0 rounded-full border border-[#f0b765] bg-[#f0b765] px-6 py-2.5 text-sm font-semibold text-[#050c17] transition-opacity hover:opacity-90 cursor-pointer"
-          >
-            Enter view
-          </button>
+          <div className="mt-8 flex justify-end">
+            <button
+              type="button"
+              onClick={onEnter}
+              className="og-gradient-btn whitespace-nowrap shrink-0 rounded-full border border-[#ff4d8a]/55 px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03] cursor-pointer"
+            >
+              Enter view
+            </button>
+          </div>
         </div>
       </div>
     </div>
